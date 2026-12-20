@@ -1,0 +1,14 @@
+const assert = require('node:assert');
+const { QuietScanner } = require('./index.js');
+const out = [];
+const q = new QuietScanner({ sink: (s) => out.push(s), summaryEvery: 3 });
+q.progress(); q.progress();
+assert.strictEqual(out.length, 0, 'routine progress stays quiet');
+q.progress();
+assert.ok(out[0].includes('[SUMMARY] scanned=3'));
+assert.strictEqual(q.hit('puzzle-71'), true);
+assert.strictEqual(q.hit('puzzle-71'), false, 'duplicate hits suppressed');
+q.error(new Error('rpc down'));
+assert.ok(out.some((s) => s.includes('[HIT] puzzle-71')));
+assert.ok(out.some((s) => s.includes('[ERROR] rpc down')));
+console.log('quiet-mode tests: 5/5 passed');
